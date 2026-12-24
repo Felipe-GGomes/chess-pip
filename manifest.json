@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Chess PiP",
-  "version": "1.9",
+  "version": "1.9.1",
   "description": "Joga xadrez em Picture-in-Picture (chess.com e lichess), com setas para voltar lances, revanche e próximo puzzle. Alt+P abre a janelinha.",
   "icons": {
     "16": "icons/icon16.png",

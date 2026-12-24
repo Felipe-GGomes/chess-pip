@@ -15,6 +15,8 @@
     ".cg-wrap"                 // lichess fallback
   ];
 
+  const IS_LICHESS = location.hostname === "lichess.org";
+
   let pipWin = null;
 
   const findTarget = () => {
@@ -25,10 +27,18 @@
     return null;
   };
 
+  // No lichess as imagens do tabuleiro e das peças usam endereço relativo ao arquivo CSS,
+  // que deixa de valer quando a regra é copiada pra janelinha
+  const absoluteUrls = (css, base) =>
+    css.replace(/url\((["']?)(?!data:|blob:|#)([^"')]+)\1\)/g, (all, _q, url) => {
+      try { return `url("${new URL(url, base).href}")`; } catch (_) { return all; }
+    });
+
   const copyStyles = (target) => {
     for (const sheet of document.styleSheets) {
       try {
-        const css = [...sheet.cssRules].map((r) => r.cssText).join("\n");
+        let css = [...sheet.cssRules].map((r) => r.cssText).join("\n");
+        if (IS_LICHESS) css = absoluteUrls(css, sheet.href || location.href);
         const style = target.document.createElement("style");
         style.textContent = css;
         target.document.head.appendChild(style);
@@ -44,6 +54,17 @@
     // Preserva classes de tema (dark/light) do <html> e <body>
     target.document.documentElement.className = document.documentElement.className;
     target.document.body.className = document.body.className;
+    // O lichess guarda o tema do tabuleiro e das peças em data-* e style do <html> e <body>
+    if (IS_LICHESS) {
+      for (const [from, to] of [
+        [document.documentElement, target.document.documentElement],
+        [document.body, target.document.body]
+      ]) {
+        for (const name of ["style", "data-board", "data-board3d", "data-piece-set", "data-piece-set3d"]) {
+          if (from.hasAttribute(name)) to.setAttribute(name, from.getAttribute(name));
+        }
+      }
+    }
   };
 
   // --- Botões achados pelo texto/aria-label/title, na página E dentro da janelinha (o modal de fim de partida vai junto com o tabuleiro) ---
@@ -143,15 +164,19 @@
       html, body { margin:0; padding:0; background:#161512; overflow:hidden; }
       #pip-wrap { background:#161512; width:100vw; height:100vh; display:flex; align-items:center; justify-content:center; }
       #pip-wrap > * { width:min(100vw, 100vh) !important; max-width:100vw !important; margin:0 !important; }
+      ${IS_LICHESS ? "#pip-wrap > .main-board { flex:none; height:min(100vw, 100vh) !important; padding:0 !important; }" : ""}
     `;
     pipWin.document.head.appendChild(st);
 
     const usedSel = SELECTORS.find((sel) => document.querySelector(sel) === el);
+    // Lichess: as peças só são desenhadas dentro de um elemento .is2d ou .is3d, que fica fora do tabuleiro
+    const viewClass = IS_LICHESS && ["is2d", "is3d"].find((c) => el.closest("." + c));
     let placeholder = document.createComment("chess-pip-placeholder");
     el.replaceWith(placeholder);
 
     const wrap = pipWin.document.createElement("div");
     wrap.id = "pip-wrap";
+    if (viewClass) wrap.className = viewClass;
     wrap.appendChild(el);
     pipWin.document.body.appendChild(wrap);
 

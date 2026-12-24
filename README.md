@@ -55,7 +55,6 @@ Os atalhos funcionam com a janelinha em foco.
 
 ## Limitações
 
-- **Lichess:** em teste no Chrome, na página de problemas, a janelinha abriu mas o tabuleiro e as peças não apareceram. No chess.com o tabuleiro apareceu normalmente.
 - Depende do HTML do chess.com e do lichess. Se eles mudarem o layout, os seletores no começo do `content.js` podem precisar de ajuste.
 - Os botões de fim de partida e de puzzle são encontrados pelo texto (em português e inglês). Textos diferentes podem exigir ajuste.
 - Precisa de um navegador Chromium com suporte à Document Picture-in-Picture API (Chromium 116 ou mais novo).
